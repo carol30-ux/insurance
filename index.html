@@ -1,0 +1,138 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>دفتر أرصدة التأمين</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b6e7a">
+<link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<style>
+:root{--p:#0b6e7a;--pd:#084c55;--mint:#e4f3f0;--bg:#f3f8f8;--ink:#17323a;--mut:#6b8389;--line:#d5e5e5;--warn:#b45309;--warnbg:#fff4e0;--bad:#b42318}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;padding-bottom:90px}
+header{background:var(--p);color:#fff;padding:calc(env(safe-area-inset-top) + 12px) 16px 14px;position:sticky;top:0;z-index:5}
+.top{display:flex;align-items:center;justify-content:space-between}
+h1{font-size:19px;margin:0}
+.stats{font-size:13px;opacity:.85;margin-top:2px}
+.ib{background:rgba(255,255,255,.15);border:0;color:#fff;width:40px;height:40px;border-radius:12px;font-size:20px}
+.search{display:flex;gap:8px;margin-top:10px}
+.search input{flex:1;min-width:0;border:0;border-radius:12px;padding:11px 14px;font-size:16px;font-family:inherit}
+.seg{display:flex;background:var(--pd);border-radius:12px;padding:3px}
+.seg button{border:0;background:none;color:#cfe8e8;padding:6px 10px;border-radius:9px;font:14px inherit;font-family:inherit}
+.seg button.on{background:#fff;color:var(--pd);font-weight:700}
+main{padding:8px 14px}
+.pg{display:flex;align-items:center;gap:8px;margin:18px 2px 8px;color:var(--pd);font-weight:700;font-size:15px}
+.pg:after{content:"";flex:1;height:1px;background:var(--line)}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.card b{display:block}
+.bal{font-size:20px;font-weight:700;color:var(--p);white-space:nowrap}.bal.zero{color:var(--bad)}
+.tag{display:inline-block;background:var(--warnbg);color:var(--warn);font-size:12px;border-radius:8px;padding:1px 8px;margin-top:3px}
+.empty{text-align:center;color:var(--mut);padding:50px 20px}
+.fab{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 18px);left:18px;background:var(--p);color:#fff;border:0;border-radius:16px;padding:14px 20px;font:700 16px inherit;font-family:inherit;box-shadow:0 6px 18px rgba(8,76,85,.35)}
+#bg{position:fixed;inset:0;background:rgba(10,40,46,.5);display:none;z-index:10;align-items:flex-end}
+#bg.on{display:flex}
+#sh{background:#fff;width:100%;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom) + 20px);animation:up .2s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+@media(prefers-reduced-motion:reduce){#sh{animation:none}}
+h3{margin:0 0 12px;color:var(--pd)}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+input.f{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;font-family:inherit;background:#fbfefe}
+input.f:focus{outline:2px solid var(--p);border-color:var(--p)}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:13px;margin-top:10px;font:700 16px inherit;font-family:inherit;background:var(--p);color:#fff}
+.btn.g{background:var(--mint);color:var(--pd)}.btn.d{background:#fde8e6;color:var(--bad)}.btn.w{background:var(--warnbg);color:var(--warn)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.big{text-align:center;background:var(--mint);border-radius:16px;padding:14px;margin-bottom:10px}
+.big div{font-size:34px;font-weight:800;color:var(--pd);line-height:1.2}.big small{color:var(--mut)}
+.warn{background:var(--warnbg);color:#6b3a05;border-radius:12px;padding:12px;margin-top:10px}
+.pr{background:#fff;border:1px dashed var(--line);border-radius:12px;padding:10px;margin-top:10px}
+.h{font-size:14px;border-bottom:1px solid var(--line);padding:7px 0;display:flex;justify-content:space-between;gap:8px}
+.h span{color:var(--mut);font-size:12px}
+#toast{position:fixed;top:calc(env(safe-area-inset-top) + 70px);left:50%;transform:translateX(-50%);background:var(--pd);color:#fff;padding:10px 18px;border-radius:12px;z-index:20;display:none;font-size:15px}
+</style></head><body>
+<header><div class="top"><div><h1>دفتر أرصدة التأمين</h1><div class="stats" id="st"></div></div><button class="ib" onclick="menu()" aria-label="القائمة">⋮</button></div>
+<div class="search"><input id="q" placeholder="ابحث باسم المريض" oninput="q=this.value;render()"><div class="seg"><button id="m1" class="on" onclick="setMode('name')">الاسم</button><button id="m2" onclick="setMode('page')">الصفحة</button></div></div></header>
+<main id="list"></main>
+<button class="fab" onclick="pageForm(false)">＋ صفحة</button>
+<div id="bg" onclick="if(event.target===this&&!lock)closeSh()"><div id="sh"></div></div><div id="toast"></div>
+<input type="file" id="imp" accept=".json" hidden>
+<script>
+let db,P=[],T=[],q='',mode='name',lock=false,cur=null;
+const $=s=>document.querySelector(s);
+const fmt=n=>(+n||0).toLocaleString('en',{maximumFractionDigits:2});
+const num=s=>parseFloat(String(s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace('٫','.'));
+const nrm=s=>String(s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim();
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LBL={dispense:'صرف من الرصيد',cash:'دفع الفرق نقدًا',defer:'تأجيل للشهر القادم',renew:'تجديد الشهر',adjust:'تعديل يدوي'};
+/* ---- قاعدة البيانات IndexedDB ---- */
+const openDB=()=>new Promise((ok,no)=>{const r=indexedDB.open('pharma-ledger',1);
+ r.onupgradeneeded=()=>{r.result.createObjectStore('p',{keyPath:'id',autoIncrement:true});r.result.createObjectStore('t',{keyPath:'id',autoIncrement:true})};
+ r.onsuccess=()=>{db=r.result;ok()};r.onerror=no});
+const all=s=>new Promise(r=>{const x=db.transaction(s).objectStore(s).getAll();x.onsuccess=()=>r(x.result)});
+const put=(s,o)=>new Promise(r=>{const x=db.transaction(s,'readwrite').objectStore(s).put(o);x.onsuccess=()=>{o.id=x.result;r(o)}});
+const del=(s,id)=>new Promise(r=>{const t=db.transaction(s,'readwrite');t.objectStore(s).delete(id);t.oncomplete=r});
+const clr=s=>new Promise(r=>{const t=db.transaction(s,'readwrite');t.objectStore(s).clear();t.oncomplete=r});
+async function load(){P=await all('p');T=await all('t');render()}
+const log=(p,type,amt)=>put('t',{pid:p.id,date:Date.now(),type,amt,bal:p.balance});
+/* ---- الواجهة ---- */
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t.h);t.h=setTimeout(()=>t.style.display='none',2200)}
+function sheet(h,l){lock=!!l;$('#sh').innerHTML=h;$('#bg').classList.add('on')}
+function closeSh(){$('#bg').classList.remove('on');cur=null}
+function setMode(m){mode=m;$('#m1').className=m=='name'?'on':'';$('#m2').className=m=='page'?'on':'';$('#q').placeholder=m=='name'?'ابحث باسم المريض':'اكتب رقم الصفحة';$('#q').inputMode=m=='page'?'numeric':'text';render()}
+function render(){
+ const k=q.trim();
+ const L=P.filter(p=>!k||(mode=='name'?p.name.includes(k):String(p.page).startsWith(nrm(k))));
+ const g={};L.forEach(p=>(g[p.page]=g[p.page]||[]).push(p));
+ const ks=Object.keys(g).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+ $('#st').textContent=P.length?`${P.length} مريض · ${new Set(P.map(p=>p.page)).size} صفحة`+(P.some(p=>p.pending)?` · ${P.filter(p=>p.pending).length} طلب مؤجل`:''):'';
+ $('#list').innerHTML=ks.length?ks.map(s=>`<div class="pg">صفحة ${esc(s)}</div>`+g[s].map(p=>`<div class="card" onclick="openP(${p.id})"><div><b>${esc(p.name)}</b>${p.pending?`<span class="tag">طلب مؤجل ${fmt(p.pending)}</span>`:''}</div><div class="bal ${p.balance<=0?'zero':''}">${fmt(p.balance)}</div></div>`).join('')).join(''):
+ `<div class="empty">${P.length?'لا توجد نتائج مطابقة':'لا يوجد مرضى بعد.<br>اضغط «＋ صفحة» لإدخال أول صفحة من الدفتر.'}</div>`}
+/* ---- إدخال صفحة ---- */
+function pageForm(first){
+ sheet(`<h3>${first?'مرحبًا! أدخل أول صفحة من الدفتر':'إضافة صفحة'}</h3><label>رقم الصفحة</label><input class="f" id="pg" inputmode="numeric"><div id="rows"></div><button class="btn g" onclick="addRow()">＋ مريض آخر</button><button class="btn" onclick="savePage()">حفظ الصفحة</button>${first?'':'<button class="btn g" onclick="closeSh()">إلغاء</button>'}`,first);
+ for(let i=0;i<7;i++)addRow()}
+function addRow(){const d=document.createElement('div');d.className='pr';
+ d.innerHTML=`<input class="f n" placeholder="اسم المريض"><div class="row2"><div><label>الرصيد الحالي</label><input class="f b" inputmode="decimal"></div><div><label>الرصيد الشهري (للتجديد)</label><input class="f m" inputmode="decimal" placeholder="مثل الحالي"></div></div>`;$('#rows').appendChild(d)}
+async function savePage(){
+ const pg=nrm($('#pg').value);if(!pg)return toast('أدخل رقم الصفحة');
+ let c=0;for(const r of document.querySelectorAll('#rows .pr')){const n=r.querySelector('.n').value.trim();if(!n)continue;
+  const b=num(r.querySelector('.b').value)||0,m=num(r.querySelector('.m').value);
+  await put('p',{name:n,page:pg,balance:b,monthly:isNaN(m)?b:m,pending:0});c++}
+ if(!c)return toast('أدخل اسم مريض واحد على الأقل');
+ await load();sheet(`<h3>تم حفظ ${c} مريض في صفحة ${esc(pg)} ✓</h3><button class="btn" onclick="pageForm(false)">إضافة صفحة أخرى</button><button class="btn g" onclick="closeSh()">الانتهاء</button>`)}
+/* ---- المريض ---- */
+function openP(id){cur=id;const p=P.find(x=>x.id==id);if(!p)return;
+ const h=T.filter(t=>t.pid==id).sort((a,b)=>b.date-a.date).slice(0,8);
+ sheet(`<h3>${esc(p.name)} <small style="color:var(--mut);font-weight:400">· صفحة ${esc(p.page)}</small></h3>
+ <div class="big"><small>الرصيد المتبقي</small><div>${fmt(p.balance)}</div><small>الرصيد الشهري ${fmt(p.monthly)}</small></div>
+ ${p.pending?`<div class="warn">طلب مؤجل بقيمة <b>${fmt(p.pending)}</b> — يُخصم تلقائيًا عند تجديد الشهر.</div>`:''}
+ <div id="act"><label>قيمة الأدوية المصروفة</label><input class="f" id="amt" inputmode="decimal"><button class="btn" onclick="disp()">صرف وخصم من الرصيد</button></div>
+ <button class="btn w" onclick="renew(${id})">تجديد الشهر${p.pending?' وخصم الطلب المؤجل':''}</button>
+ <div class="row2"><button class="btn g" onclick="editP(${id})">تعديل</button><button class="btn d" onclick="delP(${id})">حذف</button></div>
+ ${h.length?'<label>آخر العمليات</label>'+h.map(t=>`<div class="h"><div>${LBL[t.type]} ${fmt(t.amt)}<br><span>${new Date(t.date).toLocaleDateString('en-GB')}</span></div><div>${fmt(t.bal)}</div></div>`).join(''):''}
+ <button class="btn g" onclick="closeSh()">إغلاق</button>`)}
+async function disp(){const p=P.find(x=>x.id==cur),a=num($('#amt').value);if(!(a>0))return toast('أدخل قيمة صحيحة');
+ if(a<=p.balance){p.balance=+(p.balance-a).toFixed(2);await put('p',p);await log(p,'dispense',a);await load();toast('تم الخصم ✓');return openP(p.id)}
+ const d=+(a-p.balance).toFixed(2);
+ $('#act').innerHTML=`<div class="warn">قيمة الأدوية <b>${fmt(a)}</b> أكبر من الرصيد <b>${fmt(p.balance)}</b> بمقدار <b>${fmt(d)}</b>.</div>
+ <button class="btn" onclick="cash(${a})">دفع الفرق ${fmt(d)} نقدًا وصرف الأدوية</button>
+ <button class="btn w" onclick="defer(${a})">تأجيل الطلب للشهر القادم</button><button class="btn g" onclick="openP(${p.id})">رجوع</button>`}
+async function cash(a){const p=P.find(x=>x.id==cur);const used=p.balance;p.balance=0;await put('p',p);await log(p,'cash',a-used);await load();toast('تم ✓ استلم الفرق نقدًا');openP(p.id)}
+async function defer(a){const p=P.find(x=>x.id==cur);p.pending=+((p.pending||0)+a).toFixed(2);await put('p',p);await log(p,'defer',a);await load();toast('تم تأجيل الطلب');openP(p.id)}
+async function renewOne(p){p.balance=p.monthly;let d=0;if(p.pending>0){d=Math.min(p.pending,p.balance);p.balance=+(p.balance-d).toFixed(2);p.pending=+(p.pending-d).toFixed(2)}
+ await put('p',p);await log(p,'renew',d)}
+async function renew(id){const p=P.find(x=>x.id==id);await renewOne(p);await load();toast('تم تجديد الرصيد ✓');openP(id)}
+function editP(id){const p=P.find(x=>x.id==id);
+ sheet(`<h3>تعديل المريض</h3><label>الاسم</label><input class="f" id="en" value="${esc(p.name)}"><label>رقم الصفحة</label><input class="f" id="ep" value="${esc(p.page)}" inputmode="numeric"><label>الرصيد الحالي</label><input class="f" id="eb" value="${p.balance}" inputmode="decimal"><label>الرصيد الشهري</label><input class="f" id="em" value="${p.monthly}" inputmode="decimal"><label>طلب مؤجل</label><input class="f" id="ed" value="${p.pending||0}" inputmode="decimal"><button class="btn" onclick="saveE(${id})">حفظ</button><button class="btn g" onclick="openP(${id})">رجوع</button>`)}
+async function saveE(id){const p=P.find(x=>x.id==id),b=num($('#eb').value);const n=$('#en').value.trim();if(!n)return toast('الاسم مطلوب');
+ if(b!==p.balance&&!isNaN(b)){p.balance=b;await log(p,'adjust',0)}
+ p.name=n;p.page=nrm($('#ep').value)||p.page;p.monthly=num($('#em').value)||0;p.pending=num($('#ed').value)||0;
+ await put('p',p);await load();toast('تم الحفظ ✓');openP(id)}
+function delP(id){const p=P.find(x=>x.id==id);sheet(`<h3>حذف ${esc(p.name)}؟</h3><div class="warn">سيُحذف المريض وسجل عملياته نهائيًا.</div><button class="btn d" onclick="delOk(${id})">نعم، احذف</button><button class="btn g" onclick="openP(${id})">رجوع</button>`)}
+async function delOk(id){for(const t of T.filter(t=>t.pid==id))await del('t',t.id);await del('p',id);await load();closeSh();toast('تم الحذف')}
+/* ---- القائمة والنسخ الاحتياطي ---- */
+function menu(){sheet(`<h3>القائمة</h3><button class="btn" onclick="newMonth()">بدء شهر جديد لكل المرضى</button><button class="btn g" onclick="exp()">حفظ نسخة احتياطية</button><button class="btn g" onclick="$('#imp').click()">استرجاع نسخة احتياطية</button><button class="btn g" onclick="closeSh()">إغلاق</button>`)}
+function newMonth(){sheet(`<h3>بدء شهر جديد؟</h3><div class="warn">سيعود رصيد كل مريض إلى رصيده الشهري، وتُخصم الطلبات المؤجلة منه تلقائيًا.</div><button class="btn" onclick="nmOk()">نعم، ابدأ الشهر الجديد</button><button class="btn g" onclick="closeSh()">إلغاء</button>`)}
+async function nmOk(){for(const p of P)await renewOne(p);await load();closeSh();toast('تم تجديد جميع الأرصدة ✓')}
+function exp(){const b=new Blob([JSON.stringify({p:P,t:T})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='نسخة-الأرصدة-'+new Date().toISOString().slice(0,10)+'.json';a.click();closeSh();toast('تم حفظ النسخة')}
+$('#imp').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());await clr('p');await clr('t');for(const p of d.p)await put('p',p);for(const t of d.t)await put('t',t);await load();closeSh();toast('تم الاسترجاع ✓')}catch{toast('الملف غير صالح')}e.target.value=''};
+openDB().then(load).then(()=>{if(!P.length)pageForm(true)});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
